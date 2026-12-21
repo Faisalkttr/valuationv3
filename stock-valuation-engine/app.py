@@ -290,8 +290,108 @@ h1, h2, h3 {{
     border: 1px solid {BORDER};
     border-radius: 8px;
 }}
+/* ---- polish layer ---- */
+#MainMenu, footer, [data-testid="stToolbar"] {{ visibility: hidden; height: 0; }}
+.block-container {{ padding-top: 1.6rem; max-width: 1400px; }}
+
+.hero {{
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #131a26 0%, #0f1520 55%, #14102a 100%);
+    border: 1px solid {BORDER};
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+}}
+.hero::after {{
+    content: "";
+    position: absolute; right: -80px; top: -80px;
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,111,214,.28), transparent 70%);
+}}
+.hero-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; position: relative; z-index: 1; }}
+.hero-title {{
+    font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; margin: 0;
+    background: linear-gradient(90deg, #E6EDF3, #A9B8FF);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}}
+.hero-tag {{ color: {TEXT_MUTED}; font-size: .92rem; margin-top: 4px; }}
+.fresh {{
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.04); border: 1px solid {BORDER};
+    font-family: 'IBM Plex Mono', monospace; font-size: .78rem; color: {TEXT};
+}}
+.fresh .pulse {{ width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c); animation: pulse 2s infinite; }}
+@keyframes pulse {{ 70% {{ box-shadow: 0 0 0 8px transparent; }} 100% {{ box-shadow: 0 0 0 0 transparent; }} }}
+
+.summary-card, .detail-card, .pick-card {{ transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }}
+.summary-card:hover, .detail-card:hover, .pick-card:hover {{
+    transform: translateY(-2px); border-color: #3a4352; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}}
+.summary-card .sub {{ color: {TEXT_MUTED}; font-size: .72rem; margin-top: 2px; }}
+
+.pick-card {{
+    background: {SURFACE}; border: 1px solid {BORDER}; border-top: 3px solid var(--accent);
+    border-radius: 12px; padding: 14px 16px; min-height: 190px;
+}}
+.pick-card .rank {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {TEXT_MUTED}; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }}
+.pick-card .tk {{ font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; font-weight: 700; color: {TEXT}; }}
+.pick-card .meta {{ color: {TEXT_MUTED}; font-size: .78rem; margin: 2px 0 8px 0; min-height: 2.4em; }}
+.pick-card .score {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.15rem; font-weight: 600; color: {TEXT}; }}
+.pick-card .bar {{ height: 5px; border-radius: 3px; background: {BORDER}; margin: 6px 0 8px 0; overflow: hidden; }}
+.pick-card .bar > span {{ display: block; height: 100%; background: var(--accent); }}
+
+.section-title {{
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 1.05rem; color: {TEXT};
+    margin: 22px 0 10px 0; display: flex; align-items: center; gap: 10px;
+}}
+.section-title::after {{ content: ""; flex: 1; height: 1px; background: {BORDER}; }}
+
+button[data-baseweb="tab"] {{ font-family: 'Space Grotesk', sans-serif; font-weight: 600; padding: 10px 18px; }}
+button[data-baseweb="tab"][aria-selected="true"] {{ color: {TEXT}; }}
+[data-baseweb="tab-highlight"] {{ background: linear-gradient(90deg, #8B6FD6, #5B8DBE) !important; height: 3px !important; }}
+.stButton > button {{ border-radius: 8px; border: 1px solid {BORDER}; }}
 </style>
 """, unsafe_allow_html=True)
+
+
+def style_fig(fig, height: int = 340):
+    """Shared Plotly look so every chart matches the terminal theme."""
+    fig.update_layout(
+        height=height,
+        margin=dict(t=30, b=10, l=10, r=10),
+        plot_bgcolor=SURFACE,
+        paper_bgcolor="rgba(0,0,0,0)",
+        font=dict(color=TEXT, family="Inter"),
+        legend=dict(bgcolor="rgba(0,0,0,0)", orientation="h", y=-0.15),
+        hoverlabel=dict(bgcolor=SURFACE, bordercolor=BORDER, font=dict(family="IBM Plex Mono")),
+    )
+    fig.update_xaxes(gridcolor=BORDER, zeroline=False)
+    fig.update_yaxes(gridcolor=BORDER, zeroline=False)
+    return fig
+
+
+def freshness(as_of):
+    """Return (label, colour) describing how stale the data is."""
+    try:
+        ts = pd.to_datetime(as_of, utc=True)
+        age_h = (pd.Timestamp.now(tz="UTC") - ts).total_seconds() / 3600
+    except Exception:
+        return "unknown", DEFAULT_ACCENT
+    if age_h < 36:
+        return f"Fresh · {ts:%d %b %Y %H:%M} UTC", "#4FBF7A"
+    if age_h < 96:
+        return f"Aging · {ts:%d %b %Y %H:%M} UTC", "#E0A63A"
+    return f"Stale · {ts:%d %b %Y %H:%M} UTC", "#E0584F"
+
+
+def net_debt_color(value):
+    v = safe_float(value)
+    if v is None:
+        return None
+    if v < 0:
+        return "#4FBF7A"
+    return "#E0584F" if v > 3 else ("#E0A63A" if v > 2 else "#4FBF7A")
 
 
 @st.cache_data(ttl=3600)
@@ -411,7 +511,7 @@ def render_ticker_detail(row, show_trend: bool = True):
         xaxis=dict(gridcolor=BORDER),
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     # -----------------------------------------------------------------
     # Blended valuation pillar, DCA allocation tier, expected CAGR
@@ -488,7 +588,7 @@ def render_ticker_detail(row, show_trend: bool = True):
                 xaxis=dict(gridcolor=BORDER),
             )
 
-            st.plotly_chart(line, use_container_width=True)
+            st.plotly_chart(line, width="stretch")
 
     else:
         st.caption("Trend history isn't tracked for ad-hoc lookups -- only for tickers in the configured watchlist.")
@@ -517,7 +617,8 @@ def render_ticker_detail(row, show_trend: bool = True):
 
         card(f1, "Operating margin", fmt_pct(row.get("operating_margin")))
         card(f2, "Net margin", fmt_pct(row.get("net_margin")))
-        card(f3, "Net debt / EBITDA", fmt_net_debt(row.get("net_debt_to_ebitda")))
+        card(f3, "Net debt / EBITDA", fmt_net_debt(row.get("net_debt_to_ebitda")),
+             color=net_debt_color(row.get("net_debt_to_ebitda")))
         card(f4, "FCF margin", fmt_pct(row.get("fcf_margin")))
 
     # -----------------------------------------------------------------
@@ -804,11 +905,18 @@ def fetch_adhoc(symbol: str, history_years: int = 5) -> dict:
 
 df = load_latest()
 
+_fresh_label, _fresh_color = freshness(df["as_of"].max()) if not df.empty and "as_of" in df.columns else ("no data", DEFAULT_ACCENT)
+
 st.markdown(
     f"""
-    <div class="terminal-header">
-        <div class="terminal-title">Valuation Terminal</div>
-        <div class="terminal-sub">{len(df)} tickers tracked · last refreshed {df['as_of'].max() if not df.empty else '—'}</div>
+    <div class="hero">
+        <div class="hero-top">
+            <div>
+                <div class="hero-title">Valuation Terminal</div>
+                <div class="hero-tag">Is the price asking for more growth than the market expects? {len(df)} tickers, ranked by expectations, quality and buy priority.</div>
+            </div>
+            <div class="fresh" style="--c:{_fresh_color}"><span class="pulse"></span>{_fresh_label}</div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -839,18 +947,29 @@ if not df.empty:
     if "growth_gap" in df.columns and df["growth_gap"].notna().any():
         avg_gap = df["growth_gap"].dropna().mean() * 100
 
+    n_total = len(df)
+    n_cheap = int(df["allocation_classification"].isin(["Deep Undervalued", "Undervalued"]).sum()) \
+        if "allocation_classification" in df.columns else 0
+    n_flags = int(df["plain_explanation"].astype(str).str.startswith("⚠").sum()) \
+        if "plain_explanation" in df.columns else 0
+    pct = lambda n: f"{n / n_total * 100:.0f}% of watchlist" if n_total else ""
+
     st.markdown(
         f"""
         <div class="summary-row">
-            <div class="summary-card"><div class="label">Tickers</div><div class="value">{len(df)}</div></div>
+            <div class="summary-card"><div class="label">Tickers</div><div class="value">{n_total}</div>
+                <div class="sub">{n_flags} with data flags</div></div>
+            <div class="summary-card"><div class="label" style="color:#4FBF7A">Undervalued tiers</div>
+                <div class="value">{n_cheap}</div><div class="sub">{pct(n_cheap)}</div></div>
             <div class="summary-card"><div class="label">Avg growth gap</div>
-                <div class="value">{f'{avg_gap:+.1f}%' if avg_gap is not None else 'n/a'}</div></div>
+                <div class="value">{f'{avg_gap:+.1f}%' if avg_gap is not None else 'n/a'}</div>
+                <div class="sub">required minus forecast</div></div>
             <div class="summary-card"><div class="label" style="color:{STATUS_COLORS['Forward Expectations Manageable']}">Manageable</div>
-                <div class="value">{n_manageable}</div></div>
+                <div class="value">{n_manageable}</div><div class="sub">{pct(n_manageable)}</div></div>
             <div class="summary-card"><div class="label" style="color:{STATUS_COLORS['Forward Expectations Elevated']}">Elevated</div>
-                <div class="value">{n_elevated}</div></div>
+                <div class="value">{n_elevated}</div><div class="sub">{pct(n_elevated)}</div></div>
             <div class="summary-card"><div class="label" style="color:{STATUS_COLORS['Forward Expectations Stretched']}">Stretched</div>
-                <div class="value">{n_stretched}</div></div>
+                <div class="value">{n_stretched}</div><div class="sub">{pct(n_stretched)}</div></div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -866,10 +985,90 @@ tab_overview, tab_payday, tab_detail, tab_search = st.tabs(
 # Watchlist tab
 # ---------------------------------------------------------------------------
 
+def render_overview_section():
+    """Top picks + three at-a-glance charts shown above the watchlist table."""
+    # Top picks
+    if "buy_priority_score" in df.columns and df["buy_priority_score"].notna().any():
+        st.markdown('<div class="section-title">Top buy-priority picks</div>', unsafe_allow_html=True)
+        top = df.dropna(subset=["buy_priority_score"]).nlargest(5, "buy_priority_score")
+        cols = st.columns(len(top))
+        for i, (col, (_, r)) in enumerate(zip(cols, top.iterrows()), start=1):
+            acc = section_color(r.get("section", "")) if pd.notna(r.get("section")) else DEFAULT_ACCENT
+            score = safe_float(r.get("buy_priority_score")) or 0.0
+            ps, med = safe_float(r.get("current_ps")), safe_float(r.get("hist_median_ps"))
+            rel = f"{(ps / med - 1) * 100:+.0f}% vs own median P/S" if ps and med else "n/a"
+            col.markdown(
+                f"""
+                <div class="pick-card" style="--accent:{acc}">
+                    <div class="rank">#{i} · {r.get('section', '') if pd.notna(r.get('section')) else ''}</div>
+                    <div class="tk">{r['ticker']}</div>
+                    <div class="meta">{r.get('allocation_classification', '')} · {rel}</div>
+                    <div class="score">{score:.1f}<span style="color:{TEXT_MUTED};font-size:.75rem"> / 100</span></div>
+                    <div class="bar"><span style="width:{max(0, min(score, 100))}%"></span></div>
+                    <span class="badge" style="background:{quality_color(str(r.get('quality_flag', '')))}22;color:{quality_color(str(r.get('quality_flag', '')))}">{r.get('quality_flag', 'n/a')}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    st.markdown('<div class="section-title">Market map</div>', unsafe_allow_html=True)
+    c1, c2 = st.columns([3, 2])
+
+    # Scatter: price vs own history (x) against forecast growth (y)
+    need = {"current_ps", "hist_median_ps", "forward_revenue_growth", "expectations_classification"}
+    if need.issubset(df.columns):
+        m = df.copy()
+        m["rel"] = pd.to_numeric(m["current_ps"], errors="coerce") / pd.to_numeric(m["hist_median_ps"], errors="coerce")
+        m["fg"] = pd.to_numeric(m["forward_revenue_growth"], errors="coerce").clip(upper=1.0) * 100
+        m = m.replace([float("inf"), float("-inf")], pd.NA).dropna(subset=["rel", "fg"])
+        fig = go.Figure()
+        for cls, colr in STATUS_COLORS.items():
+            sub = m[m["expectations_classification"] == cls]
+            if sub.empty:
+                continue
+            fig.add_trace(go.Scatter(
+                x=sub["rel"], y=sub["fg"], mode="markers", name=cls.replace("Forward Expectations ", ""),
+                text=sub["ticker"],
+                marker=dict(size=11, color=colr, opacity=.85, line=dict(width=1, color=BG)),
+                hovertemplate="<b>%{text}</b><br>P/S vs median: %{x:.2f}x<br>Fwd growth: %{y:.0f}%<extra></extra>",
+            ))
+        fig.add_vline(x=1, line_dash="dot", line_color=TEXT_MUTED)
+        fig.update_layout(title="Price vs own history, against forecast growth",
+                          xaxis_title="Current P/S ÷ historical median (left = cheaper than usual)",
+                          yaxis_title="Forward revenue growth % (capped at 100)")
+        c1.plotly_chart(style_fig(fig, 380), width="stretch")
+
+    # Donut: expectations mix
+    if "expectations_classification" in df.columns:
+        vc = df["expectations_classification"].value_counts()
+        fig = go.Figure(go.Pie(
+            labels=[v.replace("Forward Expectations ", "") for v in vc.index], values=vc.values, hole=.62,
+            marker=dict(colors=[status_color(v) for v in vc.index], line=dict(color=BG, width=2)),
+            textinfo="label+value", sort=False,
+        ))
+        fig.update_layout(title="Expectations mix", showlegend=False,
+                          annotations=[dict(text=f"{len(df)}<br>tickers", showarrow=False, font=dict(size=16, color=TEXT))])
+        c2.plotly_chart(style_fig(fig, 380), width="stretch")
+
+    # Bars: DCA tiers
+    if "allocation_classification" in df.columns:
+        order = ["Deep Undervalued", "Undervalued", "Fair Value", "Expensive", "Very Expensive", "Insufficient data"]
+        palette = ["#2f9e5f", "#4FBF7A", "#8B949E", "#E0A63A", "#E0584F", "#4a5260"]
+        vc = df["allocation_classification"].value_counts().reindex(order).dropna()
+        fig = go.Figure(go.Bar(x=vc.index, y=vc.values, text=vc.values, textposition="outside",
+                               marker_color=[palette[order.index(i)] for i in vc.index]))
+        fig.update_layout(title="DCA tiers", yaxis_title="Tickers")
+        st.plotly_chart(style_fig(fig, 280), width="stretch")
+
+    st.markdown('<div class="section-title">Full watchlist</div>', unsafe_allow_html=True)
+
+
 def render_watchlist_tab():
     if df.empty:
         st.caption("Nothing to show yet -- run the engine to populate the watchlist.")
         return
+
+    render_overview_section()
 
     has_sections = "section" in df.columns and df["section"].notna().any()
 
@@ -980,7 +1179,7 @@ def render_watchlist_tab():
             max_value=max_wt,
         )
 
-    st.dataframe(view, use_container_width=True, hide_index=True, column_config=column_config)
+    st.dataframe(view, width="stretch", hide_index=True, column_config=column_config)
 
 
 with tab_overview:
@@ -1056,7 +1255,7 @@ def render_payday_tab():
 
     st.dataframe(
         view,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "Buy Priority": st.column_config.NumberColumn(format="%.1f"),
@@ -1102,7 +1301,7 @@ with tab_search:
         label_visibility="collapsed",
     )
 
-    lookup_clicked = col_b.button("Look up", use_container_width=True)
+    lookup_clicked = col_b.button("Look up", width="stretch")
 
     if lookup_clicked and symbol_input.strip():
         symbol = symbol_input.strip().upper()
