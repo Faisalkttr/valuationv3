@@ -36,11 +36,11 @@ def flatten_watchlist(config: dict) -> list[dict]:
             layer_name = layer["name"]
             layer_weight = layer["weight"]
             tickers = layer["tickers"]
-            if tickers and isinstance(tickers[0], dict):
-                entries = [(t["ticker"], t["weight"]) for t in tickers]
-            else:
-                even_share = 1 / len(tickers) if tickers else 0
-                entries = [(t, even_share) for t in tickers]
+            even_share = 1 / len(tickers) if tickers else 0
+            entries = [
+                (t["ticker"], t["weight"]) if isinstance(t, dict) else (t, even_share)
+                for t in tickers
+            ]
             for symbol, in_layer_weight in entries:
                 rows.append({
                     "symbol": symbol,
@@ -51,7 +51,25 @@ def flatten_watchlist(config: dict) -> list[dict]:
                     "portfolio_weight": section_target * layer_weight * in_layer_weight,
                     "thesis": layer.get("thesis", "").strip(),
                 })
-    return rows
+    return _merge_duplicate_symbols(rows)
+
+
+def _merge_duplicate_symbols(rows: list[dict]) -> list[dict]:
+    """A ticker can sit in more than one layer (e.g. FANUY in AI/SEMIS and
+    ROBOTICS). Emit ONE row per symbol -- placed in its largest layer, with
+    portfolio_weight summed -- so the cross-sectional Buy Priority ranking
+    and the Payday allocation don't double-count it."""
+    merged: dict[str, dict] = {}
+    for row in rows:
+        cur = merged.get(row["symbol"])
+        if cur is None:
+            merged[row["symbol"]] = dict(row)
+            continue
+        total = cur["portfolio_weight"] + row["portfolio_weight"]
+        if row["portfolio_weight"] > cur["portfolio_weight"]:
+            cur.update({k: row[k] for k in ("section", "section_target_pct", "layer", "layer_weight", "thesis")})
+        cur["portfolio_weight"] = total
+    return list(merged.values())
 
 
 def write_to_history_db(rows: list[dict]) -> None:
