@@ -187,3 +187,13 @@ numbers, and calls out the currency-mismatch warning (below) first if applicable
   that's expected and fine for a scheduled job.
 - Yahoo Finance's public endpoints are unofficial and can change shape without
   notice; if a run starts failing broadly, check the `yfinance` changelog first.
+
+## Updating the universe
+
+`config/structural_grid.py` is the source of truth for sections, layers, tickers and weights.
+After editing it, regenerate the watchlist config and commit both files:
+
+```bash
+python -m engine.sync_grid   # rewrites config/tickers.yaml
+python -m pytest tests       # checks weights sum to 100% and the yaml is in sync
+```

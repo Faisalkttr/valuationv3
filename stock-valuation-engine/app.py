@@ -29,6 +29,8 @@ SECTION_COLORS = {
     "AI / SEMIS": "#8B6FD6",
     "EM": "#D4A94A",
     "Business & Futuristic Overlay": "#D65F7A",
+    "ROBOTICS": "#3FB8AF",
+    "BTC": "#F7931A",
 }
 
 DEFAULT_ACCENT = "#8B949E"
