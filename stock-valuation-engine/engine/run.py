@@ -189,9 +189,27 @@ def main() -> None:
         write_to_history_db(results)
         write_latest_csv(results)
 
+    _check_coverage(results)
+
     log.info("Done. %d succeeded, %d failed.", len(results), len(failures))
     if failures:
         log.info("Failed tickers: %s", ", ".join(sorted(set(failures))))
+
+
+_COVERAGE_FIELDS = ("operating_margin", "net_debt_to_ebitda", "interest_coverage", "fcf_margin", "roic")
+_COVERAGE_MIN = 0.5
+
+
+def _check_coverage(results: list[dict]) -> None:
+    """Warn loudly if a core metric is null for most tickers (catches silent
+    fetch bugs, e.g. a metric that is n/a for every quarterly reporter)."""
+    if not results:
+        return
+    n = len(results)
+    for field in _COVERAGE_FIELDS:
+        have = sum(1 for r in results if r.get(field) is not None and r.get(field) == r.get(field))
+        if have / n < _COVERAGE_MIN:
+            log.warning("DATA COVERAGE: %s populated for only %d/%d tickers", field, have, n)
 
 
 if __name__ == "__main__":

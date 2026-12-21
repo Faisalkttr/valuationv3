@@ -495,7 +495,11 @@ def _cashflow_statement_for_cadence(tkr, cadence):
 def _balance_sheet_for_cadence(tkr, cadence):
     if cadence == "annual":
         return _get_statement(tkr, ("balance_sheet",))
-    return _get_statement(tkr, ("quarterly_balance_sheet",)) or _get_statement(tkr, ("balance_sheet",))
+    # NOTE: never use `a or b` on DataFrames -- truthiness raises ValueError.
+    stmt = _get_statement(tkr, ("quarterly_balance_sheet",))
+    if stmt is not None:
+        return stmt
+    return _get_statement(tkr, ("balance_sheet",))
 
 
 _DEBT_TOTAL_CANDIDATES = ("Total Debt",)
@@ -539,6 +543,28 @@ def _total_debt_series(balance) -> pd.Series | None:
     st = st if not st_empty else pd.Series(dtype=float)
     combined = lt.add(st, fill_value=0.0)
     return combined if not combined.empty else None
+
+
+_CASH_CANDIDATES = (
+    "Cash Cash Equivalents And Short Term Investments",
+    "Cash And Cash Equivalents",
+    "Cash Financial",
+)
+
+
+def _net_debt_to_ebitda(balance, ebitda) -> float | None:
+    """(Total debt - cash & ST investments) / TTM EBITDA.
+
+    Returns None when EBITDA is missing or <= 0 (ratio not meaningful), or
+    when no debt data exists. Missing cash is treated as 0 (conservative).
+    A negative result means net cash."""
+    if balance is None or ebitda is None or ebitda <= 0:
+        return None
+    total_debt = _total_debt_latest(balance)
+    if total_debt is None:
+        return None
+    cash = _row_latest(balance, *_CASH_CANDIDATES)
+    return (total_debt - (cash or 0.0)) / ebitda
 
 
 def _growth_durability(tkr: yf.Ticker) -> dict:
@@ -777,17 +803,15 @@ def _fundamentals(tkr: yf.Ticker, revenue_ttm: float, cadence: str) -> dict:
         if operating_income is not None and interest_expense:
             out["interest_coverage"] = operating_income / abs(interest_expense)
     except Exception:
-        log.debug("%s: income statement fundamentals unavailable", getattr(tkr, "ticker", "?"))
+        log.warning("%s: income statement fundamentals unavailable", getattr(tkr, "ticker", "?"), exc_info=True)
 
     try:
         balance = _balance_sheet_for_cadence(tkr, cadence)
-        total_debt = _total_debt_latest(balance)
-        cash = _row_latest(balance, "Cash And Cash Equivalents",
-                           "Cash Cash Equivalents And Short Term Investments")
-        if total_debt is not None and cash is not None and ebitda:
-            out["net_debt_to_ebitda"] = (total_debt - cash) / ebitda
+        out_nd = _net_debt_to_ebitda(balance, ebitda)
+        if out_nd is not None:
+            out["net_debt_to_ebitda"] = out_nd
     except Exception:
-        pass
+        log.warning("%s: net debt / EBITDA failed", getattr(tkr, "ticker", "?"), exc_info=True)
 
     try:
         cashflow, cashflow_cadence = _cashflow_statement_for_cadence(tkr, cadence)

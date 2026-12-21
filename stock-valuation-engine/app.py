@@ -89,6 +89,13 @@ def fmt_multiple(value) -> str:
     return "n/a" if v is None else f"{v:.2f}x"
 
 
+def fmt_net_debt(value) -> str:
+    v = safe_float(value)
+    if v is None:
+        return "n/a"
+    return f"Net cash ({abs(v):.2f}x)" if v < 0 else f"{v:.2f}x"
+
+
 def fmt_pct(value, digits: int = 1) -> str:
     v = safe_float(value)
     return "n/a" if v is None else f"{v * 100:.{digits}f}%"
@@ -510,7 +517,7 @@ def render_ticker_detail(row, show_trend: bool = True):
 
         card(f1, "Operating margin", fmt_pct(row.get("operating_margin")))
         card(f2, "Net margin", fmt_pct(row.get("net_margin")))
-        card(f3, "Net debt / EBITDA", fmt_multiple(row.get("net_debt_to_ebitda")))
+        card(f3, "Net debt / EBITDA", fmt_net_debt(row.get("net_debt_to_ebitda")))
         card(f4, "FCF margin", fmt_pct(row.get("fcf_margin")))
 
     # -----------------------------------------------------------------
