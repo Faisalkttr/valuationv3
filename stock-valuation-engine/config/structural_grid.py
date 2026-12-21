@@ -1,5 +1,7 @@
 """
-[repo note] 5801.T in the upstream grid is Furukawa Electric (already held as FUWAY); the
+[repo note] NVDA kept in AI/SEMIS Layer 1 (core); Abu Dhabi-listed tickers (ADPORTS.AD,
+ADNOCGAS.AB) removed by request.
+5801.T in the upstream grid is Furukawa Electric (already held as FUWAY); the
 Fujikura named in the protocol text is 5803.T, so 5803.T is used here.
 
 Structural Allocation Grid — WATCHLIST-MAXIMAL BUILD (v4.4 with ROBOTICS & INFRA EXPANSION)
@@ -17,7 +19,7 @@ SECTIONS = {
         "layers": {
             "Layer 1: Hard Assets & Global Freight": {
                 "weight": 0.35,
-                "tickers": ["TPL", "ADPORTS.AD", "ICTEF", "CNI", "CP", "UNP", "MATX", "DSV.CO", "RYN"],
+                "tickers": ["TPL", "ICTEF", "CNI", "CP", "UNP", "MATX", "DSV.CO", "RYN"],
                 "protocol": "Landowners, royalty engines, maritime ports, and Class I transcontinental freight rail networks; Jones Act maritime shipping (MATX) and global freight forwarding / contract logistics integration (DSV).",
             },
             "Layer 2: Electrification, Grid & AI-Power": {
@@ -81,7 +83,7 @@ SECTIONS = {
         "layers": {
             "Layer 1: Physical Monopolies, Foundry & Materials": {
                 "weight": 0.45,
-                "tickers": ["TSM", "ASML", "SHECY", "ENTG", "GFS", "6920.T", "AXTI", "ALMU", "AMKR"],
+                "tickers": ["TSM", "ASML", "SHECY", "ENTG", "GFS", "NVDA", "6920.T", "AXTI", "ALMU", "AMKR"],
                 "satellites": ["6920.T", "AXTI", "ALMU", "AMKR"],
                 "protocol": "Structural monopolies in advanced foundries, EUV lithography systems, silicon wafers, and EUV mask inspection; materials/filtration (ENTG) and differentiated foundry (GFS); photonics/substrate satellites (AXTI, ALMU -- verify).",
             },
@@ -119,7 +121,7 @@ SECTIONS = {
             },
             "Layer 2: GCC": {
                 "weight": 0.20,
-                "tickers": ["2222.SR", "ADNOCGAS.AB", "2082.SR", "7010.SR"],
+                "tickers": ["2222.SR", "2082.SR", "7010.SR"],
                 "protocol": "Cash-generative regional energy, natural gas processing, water desalination, and telecom/digital infrastructure recycling petrodollars into growth.",
             },
             "Layer 3: Other Jurisdictions": {
@@ -321,7 +323,7 @@ NON_EQUITY_TICKERS = {"BTC", "GOLD", "CASH"}
 # Updated Core Eligible to include Robotics monopolies (ASE is a global OSAT monopoly)
 # and key Infra/Cyber names from latest grid
 CORE_ELIGIBLE_TICKERS = {
-    "TPL", "ADPORTS.AD", "ICTEF", "CNI", "CP", "FNV", "WPM", "TSM", "ASML", "PANW",
+    "TPL", "ICTEF", "CNI", "CP", "FNV", "WPM", "TSM", "ASML", "PANW",
     "NVO", "XYL", "WM", "RSG", "AME", "CGNX", "ASX",
 }
 

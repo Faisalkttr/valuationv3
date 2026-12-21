@@ -14,23 +14,21 @@ sections:
         thesis: "Landowners, royalty engines, maritime ports, and Class I transcontinental freight rail networks; Jones Act maritime shipping (MATX) and global freight forwarding / contract logistics integration (DSV)."
         tickers:
           - ticker: "TPL"
-            weight: 0.111111   # core
-          - ticker: "ADPORTS.AD"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "ICTEF"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "CNI"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "CP"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "UNP"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "MATX"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "DSV.CO"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
           - ticker: "RYN"
-            weight: 0.111111   # core
+            weight: 0.125000   # core
 
       - name: "Layer 2: Electrification, Grid & AI-Power"
         weight: 0.4
@@ -223,23 +221,25 @@ sections:
         thesis: "Structural monopolies in advanced foundries, EUV lithography systems, silicon wafers, and EUV mask inspection; materials/filtration (ENTG) and differentiated foundry (GFS); photonics/substrate satellites (AXTI, ALMU -- verify)."
         tickers:
           - ticker: "TSM"
-            weight: 0.142857   # core
+            weight: 0.125000   # core
           - ticker: "ASML"
-            weight: 0.142857   # core
+            weight: 0.125000   # core
           - ticker: "SHECY"
-            weight: 0.142857   # core
+            weight: 0.125000   # core
           - ticker: "ENTG"
-            weight: 0.142857   # core
+            weight: 0.125000   # core
           - ticker: "GFS"
-            weight: 0.142857   # core
+            weight: 0.125000   # core
+          - ticker: "NVDA"
+            weight: 0.125000   # core
           - ticker: "6920.T"
-            weight: 0.071429   # satellite
+            weight: 0.062500   # satellite
           - ticker: "AXTI"
-            weight: 0.071429   # satellite
+            weight: 0.062500   # satellite
           - ticker: "ALMU"
-            weight: 0.071429   # satellite
+            weight: 0.062500   # satellite
           - ticker: "AMKR"
-            weight: 0.071429   # satellite
+            weight: 0.062500   # satellite
 
       - name: "Layer 2: Architecture, Robotics, Edge & Memory"
         weight: 0.3
@@ -341,13 +341,11 @@ sections:
         thesis: "Cash-generative regional energy, natural gas processing, water desalination, and telecom/digital infrastructure recycling petrodollars into growth."
         tickers:
           - ticker: "2222.SR"
-            weight: 0.250000   # core
-          - ticker: "ADNOCGAS.AB"
-            weight: 0.250000   # core
+            weight: 0.333333   # core
           - ticker: "2082.SR"
-            weight: 0.250000   # core
+            weight: 0.333333   # core
           - ticker: "7010.SR"
-            weight: 0.250000   # core
+            weight: 0.333333   # core
 
       - name: "Layer 3: Other Jurisdictions"
         weight: 0.3
